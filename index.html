@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Days to Remember</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', 'sans-serif'],
+                        display: ['"Fredoka"', '"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        skysoft: {
+                            50: '#F0F7FF',
+                            100: '#E8F4FC',
+                            200: '#BFDBFE',
+                            300: '#93C5FD',
+                            400: '#60A5FA',
+                            500: '#3B82F6',
+                        },
+                        lavender: {
+                            50: '#F8F5FF',
+                            100: '#F3E8FF',
+                            200: '#DDD6FE',
+                            300: '#C4B5FD',
+                            400: '#A78BFA',
+                            500: '#7C3AED',
+                        },
+                        slateink: '#334155',
+                    },
+                    boxShadow: {
+                        'soft-blue': '0 10px 28px -6px rgba(96, 165, 250, 0.22)',
+                        'soft-purple': '0 10px 28px -6px rgba(167, 139, 250, 0.24)',
+                        'card': '0 4px 16px -4px rgba(51, 65, 85, 0.07)',
+                        'btn-blue': '0 5px 0 0 #3B82F6',
+                        'btn-purple': '0 5px 0 0 #7C3AED',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(160deg, #E8F4FC 0%, #F8F5FF 55%, #F3E8FF 100%);
+            color: #334155;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-press-blue {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-press-blue:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 0 #3B82F6 !important;
+        }
+
+        .btn-press-purple {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-press-purple:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 0 #7C3AED !important;
+        }
+
+        @keyframes glow-blue {
+            0%, 100% { box-shadow: 0 4px 18px rgba(96, 165, 250, 0.35); border-color: #60A5FA; }
+            50% { box-shadow: 0 4px 26px rgba(167, 139, 250, 0.45); border-color: #A78BFA; }
+        }
+        .today-glow-birthday { animation: glow-blue 2.6s infinite ease-in-out; }
+
+        @keyframes glow-purple {
+            0%, 100% { box-shadow: 0 4px 18px rgba(167, 139, 250, 0.38); border-color: #A78BFA; }
+            50% { box-shadow: 0 4px 26px rgba(96, 165, 250, 0.45); border-color: #60A5FA; }
+        }
+        .today-glow-anniversary { animation: glow-purple 2.6s infinite ease-in-out; }
+
+        @keyframes float-soft {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .float-anim { animation: float-soft 3s infinite ease-in-out; }
+
+        @keyframes confetti-fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0.15; }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: -12px;
+            width: 10px;
+            height: 15px;
+            border-radius: 3px;
+            z-index: 60;
+            pointer-events: none;
+            animation: confetti-fall linear forwards;
+        }
+
+        @keyframes pop-in {
+            0% { opacity: 0; transform: scale(0.9) translateY(16px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-pop { animation: pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        select {
+            min-height: 56px;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-skysoft-200">
+
+    <main class="max-w-md mx-auto px-4 pt-6">
+
+        <!-- Header -->
+        <header class="flex items-center justify-between gap-3 mb-5">
+            <h1 class="font-display text-2xl font-bold text-slateink flex items-center gap-2 tracking-tight">
+                <span class="text-2xl float-anim inline-block">✨</span>
+                <span>Days to Remember</span>
+            </h1>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="notif-toggle-btn" onclick="requestNotificationPermission()"
+                        class="bg-white/90 hover:bg-white border-2 border-skysoft-200 text-skysoft-500 font-bold text-xs px-3 py-2 rounded-2xl shadow-sm active:scale-95 transition flex items-center gap-1">
+                    <span>🔔</span>
+                    <span id="notif-btn-text">Notify</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Quick Add Card -->
+        <section id="form-card" class="bg-white/95 backdrop-blur rounded-[2rem] p-5 shadow-soft-blue border-2 border-skysoft-200 mb-6 transition-colors duration-300">
+            <!-- Type Toggle Pills -->
+            <div class="grid grid-cols-2 gap-2.5 mb-4">
+                <button type="button" id="type-btn-birthday" onclick="selectFormType('birthday')"
+                        class="py-3 rounded-2xl font-bold text-sm border-2 transition flex items-center justify-center gap-1.5 bg-skysoft-100 border-skysoft-400 text-skysoft-500 shadow-sm active:scale-95">
+                    <span class="text-lg">🎂</span>
+                    <span>Birthday</span>
+                </button>
+                <button type="button" id="type-btn-anniversary" onclick="selectFormType('anniversary')"
+                        class="py-3 rounded-2xl font-bold text-sm border-2 transition flex items-center justify-center gap-1.5 bg-slate-50 border-transparent text-slate-400 hover:bg-lavender-50 active:scale-95">
+                    <span class="text-lg">💜</span>
+                    <span>Anniversary</span>
+                </button>
+            </div>
+
+            <form id="add-event-form" class="space-y-3.5" onsubmit="handleAddEvent(event)">
+                <input type="text" id="name-input" required placeholder="Name or title" autocomplete="off"
+                       class="w-full h-14 px-5 text-lg font-semibold text-slateink bg-skysoft-50 border-2 border-skysoft-200 rounded-2xl focus:outline-none focus:border-skysoft-400 focus:bg-white transition placeholder:text-slate-400 placeholder:font-medium">
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <select id="month-input" required onchange="updateDayOptions()"
+                            class="w-full h-14 px-4 text-lg font-semibold text-slateink bg-skysoft-50 border-2 border-skysoft-200 rounded-2xl focus:outline-none focus:border-skysoft-400 focus:bg-white transition cursor-pointer">
+                        <option value="1">Jan</option>
+                        <option value="2">Feb</option>
+                        <option value="3">Mar</option>
+                        <option value="4">Apr</option>
+                        <option value="5">May</option>
+                        <option value="6">Jun</option>
+                        <option value="7">Jul</option>
+                        <option value="8">Aug</option>
+                        <option value="9">Sep</option>
+                        <option value="10">Oct</option>
+                        <option value="11">Nov</option>
+                        <option value="12">Dec</option>
+                    </select>
+                    <select id="day-input" required
+                            class="w-full h-14 px-4 text-lg font-semibold text-slateink bg-skysoft-50 border-2 border-skysoft-200 rounded-2xl focus:outline-none focus:border-skysoft-400 focus:bg-white transition cursor-pointer">
+                    </select>
+                </div>
+
+                <input type="text" id="note-input" placeholder="Note (optional)" autocomplete="off"
+                       class="w-full h-12 px-4 text-base font-medium text-slateink bg-skysoft-50 border-2 border-skysoft-200 rounded-2xl focus:outline-none focus:border-skysoft-400 focus:bg-white transition placeholder:text-slate-400">
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" id="cancel-edit-btn" onclick="cancelEdit()"
+                            class="hidden h-14 px-5 bg-slate-100 hover:bg-slate-200 text-slateink text-base font-bold rounded-2xl active:scale-95 transition shrink-0">
+                        Cancel
+                    </button>
+                    <button type="submit" id="submit-btn"
+                            class="btn-press-blue w-full h-14 bg-skysoft-400 hover:bg-skysoft-500 text-white text-lg font-bold rounded-2xl shadow-btn-blue flex items-center justify-center gap-2">
+                        <span id="submit-btn-text">Add</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex bg-white/85 p-1.5 rounded-2xl border-2 border-skysoft-100 mb-3 shadow-sm gap-1">
+            <button onclick="switchTab('thisMonth')" id="tab-thisMonth"
+                    class="flex-1 py-2.5 px-2 rounded-xl font-bold text-sm transition flex items-center justify-center gap-1.5 bg-skysoft-400 text-white shadow-sm">
+                <span>This Month</span>
+                <span id="badge-thisMonth" class="text-[11px] bg-white/30 px-1.5 py-0.5 rounded-full">0</span>
+            </button>
+            <button onclick="switchTab('nextMonth')" id="tab-nextMonth"
+                    class="flex-1 py-2.5 px-2 rounded-xl font-bold text-sm transition flex items-center justify-center gap-1.5 text-slate-500 hover:bg-skysoft-50">
+                <span>Next Month</span>
+                <span id="badge-nextMonth" class="text-[11px] bg-skysoft-100 text-skysoft-500 px-1.5 py-0.5 rounded-full">0</span>
+            </button>
+            <button onclick="switchTab('all')" id="tab-all"
+                    class="flex-1 py-2.5 px-2 rounded-xl font-bold text-sm transition flex items-center justify-center gap-1.5 text-slate-500 hover:bg-skysoft-50">
+                <span>All</span>
+                <span id="badge-all" class="text-[11px] bg-skysoft-100 text-skysoft-500 px-1.5 py-0.5 rounded-full">0</span>
+            </button>
+        </nav>
+
+        <!-- Filter Chips -->
+        <div class="flex items-center gap-2 mb-4 px-0.5 overflow-x-auto no-scrollbar">
+            <button onclick="switchTypeFilter('all')" id="filter-all"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-bold transition shrink-0 bg-slateink text-white shadow-sm">
+                All
+            </button>
+            <button onclick="switchTypeFilter('birthday')" id="filter-birthday"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-bold transition shrink-0 bg-white text-skysoft-500 border border-skysoft-200 hover:bg-skysoft-50">
+                🎂 Birthday
+            </button>
+            <button onclick="switchTypeFilter('anniversary')" id="filter-anniversary"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-bold transition shrink-0 bg-white text-lavender-500 border border-lavender-200 hover:bg-lavender-50">
+                💜 Anniversary
+            </button>
+        </div>
+
+        <!-- Search Input (All Tab) -->
+        <div id="search-box-wrapper" class="hidden mb-4">
+            <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-base opacity-60">🔍</span>
+                <input type="text" id="search-input" oninput="renderList()" placeholder="Search..."
+                       class="w-full h-12 pl-10 pr-4 text-base font-semibold text-slateink bg-white border-2 border-lavender-200 rounded-2xl focus:outline-none focus:border-lavender-400 transition placeholder:text-slate-400">
+            </div>
+        </div>
+
+        <!-- List Container -->
+        <section>
+            <div id="event-list" class="space-y-3"></div>
+        </section>
+
+        <!-- Monthly Calendar Review -->
+        <section class="mt-8 bg-white/95 backdrop-blur rounded-[2rem] p-5 shadow-card border-2 border-skysoft-200">
+            <div class="flex items-center justify-between mb-4">
+                <button type="button" onclick="changeCalendarMonth(-1)" aria-label="Previous month"
+                        class="w-11 h-11 rounded-2xl bg-skysoft-50 hover:bg-skysoft-100 text-skysoft-500 border border-skysoft-200 flex items-center justify-center active:scale-90 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <h2 id="calendar-month-title" class="font-display text-xl font-bold text-slateink tracking-tight"></h2>
+                <button type="button" onclick="changeCalendarMonth(1)" aria-label="Next month"
+                        class="w-11 h-11 rounded-2xl bg-skysoft-50 hover:bg-skysoft-100 text-skysoft-500 border border-skysoft-200 flex items-center justify-center active:scale-90 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 mb-2">
+                <span>Sun</span>
+                <span>Mon</span>
+                <span>Tue</span>
+                <span>Wed</span>
+                <span>Thu</span>
+                <span>Fri</span>
+                <span>Sat</span>
+            </div>
+
+            <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+            <div id="calendar-events" class="mt-4 pt-4 border-t-2 border-skysoft-100 space-y-2"></div>
+        </section>
+
+        <!-- Backup -->
+        <section class="mt-6 bg-white/95 backdrop-blur rounded-[2rem] p-5 shadow-card border-2 border-lavender-200">
+            <h2 class="font-display text-xl font-bold text-slateink tracking-tight">Backup</h2>
+            <p class="text-sm text-slate-500 mt-1 mb-4">Your dates are saved only in this browser. Keep a backup file in case you clear it or change phones.</p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="backup-btn" onclick="createBackup()"
+                        class="h-12 px-2 bg-lavender-100 hover:bg-lavender-200 text-lavender-500 text-sm font-bold rounded-2xl active:scale-95 transition">
+                    Create backup
+                </button>
+                <button type="button" id="restore-btn" onclick="document.getElementById('restore-file').click()"
+                        class="h-12 px-2 bg-white hover:bg-lavender-50 text-lavender-500 text-sm font-bold rounded-2xl border-2 border-lavender-200 active:scale-95 transition">
+                    Restore backup
+                </button>
+            </div>
+            <input type="file" id="restore-file" onchange="restoreBackup(this)" class="hidden" aria-label="Backup file">
+            <p id="backup-status" role="status" class="text-sm font-semibold text-slateink mt-3 empty:hidden"></p>
+        </section>
+    </main>
+
+    <!-- Reminder Modal -->
+    <div id="reminder-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 bg-slateink/35 backdrop-blur-sm">
+        <div id="modal-card" class="modal-pop relative w-full max-w-sm bg-white rounded-[2.2rem] p-6 text-center shadow-2xl border-4 border-skysoft-200 overflow-hidden">
+            <div id="modal-test-switcher" class="hidden justify-center gap-2 mb-4">
+                <button onclick="openReminderModal(true, 'birthday')" id="test-tab-birthday"
+                        class="text-xs font-bold px-3.5 py-1.5 rounded-full bg-skysoft-400 text-white shadow-sm">
+                    🎂 Birthday
+                </button>
+                <button onclick="openReminderModal(true, 'anniversary')" id="test-tab-anniversary"
+                        class="text-xs font-bold px-3.5 py-1.5 rounded-full bg-lavender-100 text-lavender-500">
+                    💜 Anniversary
+                </button>
+            </div>
+
+            <div id="modal-emoji" class="text-6xl mb-2 float-anim inline-block">🎂</div>
+            <h2 id="modal-title" class="font-display text-2xl font-bold text-skysoft-500 mb-4">Happy Birthday!</h2>
+
+            <div id="modal-names-container" class="space-y-2.5 mb-5 max-h-52 overflow-y-auto no-scrollbar"></div>
+
+            <button onclick="closeReminderModal()" id="modal-close-btn"
+                    class="btn-press-blue w-full h-14 bg-skysoft-400 hover:bg-skysoft-500 text-white text-lg font-bold rounded-2xl shadow-btn-blue">
+                Yay! Got it
+            </button>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 bg-slateink/35 backdrop-blur-sm">
+        <div class="modal-pop w-full max-w-xs bg-white rounded-[2rem] p-6 text-center shadow-2xl border-2 border-lavender-200">
+            <h3 class="text-lg font-bold text-slateink mb-1">Delete entry?</h3>
+            <p id="delete-modal-text" class="text-sm text-slate-500 mb-5"></p>
+            <div class="flex gap-3">
+                <button onclick="closeDeleteModal()"
+                        class="flex-1 h-12 bg-slate-100 hover:bg-slate-200 text-slateink font-bold rounded-2xl active:scale-95 transition">
+                    Cancel
+                </button>
+                <button id="confirm-delete-btn"
+                        class="flex-1 h-12 bg-lavender-500 hover:bg-lavender-400 text-white font-bold rounded-2xl shadow-sm active:scale-95 transition">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slateink text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+        Saved
+    </div>
+
+    <script>
+        const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+        const STORAGE_KEY = 'cute_birthday_anniversary_v2';
+        const OLD_STORAGE_KEY = 'cute_birthday_buddy_data_v1';
+        let eventsList = [];
+        let currentTab = 'thisMonth';
+        let currentTypeFilter = 'all';
+        let formType = 'birthday';
+        let pendingDeleteId = null;
+        let editingId = null;
+
+        const now = new Date();
+        const todayYear = now.getFullYear();
+        const todayMonth = now.getMonth() + 1;
+        const todayDay = now.getDate();
+
+        let calMonth = todayMonth;
+        let calSelectedDay = null;
+
+        const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('month-input').value = todayMonth;
+            updateDayOptions(todayDay);
+            loadEvents();
+            updateNotifUI();
+            renderAll();
+
+            setTimeout(() => {
+                const todayList = getTodayEvents();
+                if (todayList.length > 0) {
+                    openReminderModal(false);
+                    sendBrowserNotificationIfAllowed(todayList);
+                }
+            }, 400);
+        });
+
+        function loadEvents() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    eventsList = JSON.parse(raw).map(normalizeEvent);
+                    return;
+                }
+                const oldRaw = localStorage.getItem(OLD_STORAGE_KEY);
+                if (oldRaw) {
+                    eventsList = JSON.parse(oldRaw).map(normalizeEvent);
+                    saveEvents();
+                    return;
+                }
+                const nextMonth = todayMonth === 12 ? 1 : todayMonth + 1;
+                eventsList = [
+                    {
+                        id: 'sample-bday-today',
+                        type: 'birthday',
+                        name: 'Alex',
+                        month: todayMonth,
+                        day: todayDay,
+                        note: 'Vanilla cake'
+                    },
+                    {
+                        id: 'sample-anni-next',
+                        type: 'anniversary',
+                        name: 'Wedding Anniversary',
+                        month: nextMonth,
+                        day: 14,
+                        note: 'Dinner reservation'
+                    }
+                ];
+                saveEvents();
+            } catch (e) {
+                eventsList = [];
+            }
+        }
+
+        function normalizeEvent(item) {
+            let month = parseInt(item.month, 10);
+            let day = parseInt(item.day, 10);
+            if ((!month || !day) && typeof item.date === 'string' && item.date.includes('-')) {
+                const parts = item.date.split('-');
+                if (parts.length === 3) {
+                    month = parseInt(parts[1], 10);
+                    day = parseInt(parts[2], 10);
+                } else if (parts.length === 2) {
+                    month = parseInt(parts[0], 10);
+                    day = parseInt(parts[1], 10);
+                }
+            }
+            return {
+                id: item.id || ('e-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                type: item.type || 'birthday',
+                name: item.name || '',
+                month: month || todayMonth,
+                day: day || todayDay,
+                note: item.note || ''
+            };
+        }
+
+        function updateDayOptions(preferredDay = null) {
+            const monthSelect = document.getElementById('month-input');
+            const daySelect = document.getElementById('day-input');
+            const month = parseInt(monthSelect.value, 10) || 1;
+            const maxDays = DAYS_IN_MONTH[month - 1];
+            const currentVal = preferredDay !== null ? preferredDay : (parseInt(daySelect.value, 10) || 1);
+            const selectedDay = Math.min(currentVal, maxDays);
+
+            let options = '';
+            for (let d = 1; d <= maxDays; d++) {
+                options += `<option value="${d}"${d === selectedDay ? ' selected' : ''}>${d}</option>`;
+            }
+            daySelect.innerHTML = options;
+        }
+
+        function saveEvents() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(eventsList));
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // The two entries a new visitor starts with, as long as nobody has edited them.
+        function isUntouchedSample(e) {
+            return (e.id === 'sample-bday-today' && e.name === 'Alex' && e.note === 'Vanilla cake')
+                || (e.id === 'sample-anni-next' && e.name === 'Wedding Anniversary' && e.note === 'Dinner reservation');
+        }
+
+        function setBackupStatus(msg) {
+            document.getElementById('backup-status').textContent = msg;
+        }
+
+        async function createBackup() {
+            const events = eventsList.filter(e => !isUntouchedSample(e));
+            if (events.length === 0) {
+                setBackupStatus('Nothing to back up yet. Add a date first.');
+                return;
+            }
+            const count = `${events.length} date${events.length === 1 ? '' : 's'}`;
+            const text = JSON.stringify({ app: 'days-to-remember', v: 1, events }, null, 1);
+            const file = new File([text], `days-to-remember-backup-${new Date().toLocaleDateString('sv')}.txt`, { type: 'text/plain' });
+            try {
+                if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+                    await navigator.share({ files: [file] });
+                } else {
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(file);
+                    a.download = file.name;
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+                }
+                setBackupStatus(`Backup created with ${count}.`);
+            } catch (e) {
+                if (e.name !== 'AbortError') setBackupStatus('The backup file wasn\'t saved. Please try again.');
+            }
+        }
+
+        // Adds what is missing and never removes or overwrites a date that is already here.
+        async function restoreBackup(input) {
+            const file = input.files[0];
+            input.value = '';
+            if (!file) return;
+            let incoming;
+            try {
+                const data = JSON.parse(await file.text());
+                if (data.app !== 'days-to-remember' || !Array.isArray(data.events)) throw new Error('format');
+                incoming = data.events
+                    .filter(e => e && typeof e.name === 'string' && e.name.trim()
+                        && Number.isInteger(e.month) && e.month >= 1 && e.month <= 12
+                        && Number.isInteger(e.day) && e.day >= 1 && e.day <= DAYS_IN_MONTH[e.month - 1])
+                    .map(e => ({
+                        id: /^[\w-]+$/.test(e.id) ? e.id : '',
+                        type: e.type === 'anniversary' ? 'anniversary' : 'birthday',
+                        name: e.name,
+                        month: e.month,
+                        day: e.day,
+                        note: typeof e.note === 'string' ? e.note : ''
+                    }));
+            } catch (e) {
+                setBackupStatus('That isn\'t a Days to Remember backup. Nothing was changed.');
+                return;
+            }
+
+            const before = eventsList;
+            const same = e => JSON.stringify([e.type, e.name, e.month, e.day, e.note]);
+            const merged = before.filter(e => !isUntouchedSample(e));
+            const ids = new Set(merged.map(e => e.id));
+            const seen = new Set(merged.map(same));
+            let added = 0;
+            incoming.forEach(e => {
+                if (isUntouchedSample(e) || seen.has(same(e))) return;
+                // An edited sample keeps its sample id on every device, so there the same id can be a different date.
+                if (ids.has(e.id) && !e.id.startsWith('sample-')) return;
+                if (!e.id || ids.has(e.id)) e.id = 'e-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+                ids.add(e.id);
+                seen.add(same(e));
+                merged.push(e);
+                added++;
+            });
+            if (added === 0) {
+                setBackupStatus('Everything in this backup is already here.');
+                return;
+            }
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+            } catch (e) {
+                setBackupStatus('This browser couldn\'t save the dates. Nothing was changed.');
+                return;
+            }
+            eventsList = merged;
+            switchTab('all');
+            renderAll();
+            setBackupStatus(`Restored ${added} date${added === 1 ? '' : 's'}.`);
+        }
+
+        function selectFormType(type) {
+            formType = type;
+            const bdayBtn = document.getElementById('type-btn-birthday');
+            const anniBtn = document.getElementById('type-btn-anniversary');
+            const formCard = document.getElementById('form-card');
+            const nameInput = document.getElementById('name-input');
+            const monthInput = document.getElementById('month-input');
+            const dayInput = document.getElementById('day-input');
+            const noteInput = document.getElementById('note-input');
+            const submitBtn = document.getElementById('submit-btn');
+
+            if (type === 'birthday') {
+                bdayBtn.className = 'py-3 rounded-2xl font-bold text-sm border-2 transition flex items-center justify-center gap-1.5 bg-skysoft-100 border-skysoft-400 text-skysoft-500 shadow-sm active:scale-95';
+                anniBtn.className = 'py-3 rounded-2xl font-bold text-sm border-2 transition flex items-center justify-center gap-1.5 bg-slate-50 border-transparent text-slate-400 hover:bg-lavender-50 active:scale-95';
+                formCard.className = 'bg-white/95 backdrop-blur rounded-[2rem] p-5 shadow-soft-blue border-2 border-skysoft-200 mb-6 transition-colors duration-300';
+                [nameInput, monthInput, dayInput, noteInput].forEach(el => {
+                    el.classList.remove('bg-lavender-50', 'border-lavender-200', 'focus:border-lavender-400');
+                    el.classList.add('bg-skysoft-50', 'border-skysoft-200', 'focus:border-skysoft-400');
+                });
+                submitBtn.className = 'btn-press-blue w-full h-14 bg-skysoft-400 hover:bg-skysoft-500 text-white text-lg font-bold rounded-2xl shadow-btn-blue flex items-center justify-center gap-2';
+            } else {
+                anniBtn.className = 'py-3 rounded-2xl font-bold text-sm border-2 transition flex items-center justify-center gap-1.5 bg-lavender-100 border-lavender-400 text-lavender-500 shadow-sm active:scale-95';
+                bdayBtn.className = 'py-3 rounded-2xl font-bold text-sm border-2 transition flex items-center justify-center gap-1.5 bg-slate-50 border-transparent text-slate-400 hover:bg-skysoft-50 active:scale-95';
+                formCard.className = 'bg-white/95 backdrop-blur rounded-[2rem] p-5 shadow-soft-purple border-2 border-lavender-200 mb-6 transition-colors duration-300';
+                [nameInput, monthInput, dayInput, noteInput].forEach(el => {
+                    el.classList.remove('bg-skysoft-50', 'border-skysoft-200', 'focus:border-skysoft-400');
+                    el.classList.add('bg-lavender-50', 'border-lavender-200', 'focus:border-lavender-400');
+                });
+                submitBtn.className = 'btn-press-purple w-full h-14 bg-lavender-400 hover:bg-lavender-500 text-white text-lg font-bold rounded-2xl shadow-btn-purple flex items-center justify-center gap-2';
+            }
+        }
+
+        function startEditEvent(id) {
+            const item = eventsList.find(e => e.id === id);
+            if (!item) return;
+
+            editingId = id;
+            selectFormType(item.type || 'birthday');
+            document.getElementById('name-input').value = item.name || '';
+            document.getElementById('month-input').value = item.month;
+            updateDayOptions(item.day);
+            document.getElementById('note-input').value = item.note || '';
+
+            document.getElementById('submit-btn-text').textContent = 'Save Changes';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+            document.getElementById('form-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => document.getElementById('name-input').focus(), 250);
+        }
+
+        function cancelEdit() {
+            editingId = null;
+            document.getElementById('name-input').value = '';
+            document.getElementById('note-input').value = '';
+            document.getElementById('month-input').value = todayMonth;
+            updateDayOptions(todayDay);
+            document.getElementById('submit-btn-text').textContent = 'Add';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+
+        function formatDate(month, day) {
+            return `${MONTH_SHORT[month - 1]} ${day}`;
+        }
+
+        function getDaysUntil(month, day) {
+            const todayStart = new Date(todayYear, todayMonth - 1, todayDay);
+            let nextDate = new Date(todayYear, month - 1, day);
+            if (nextDate < todayStart) nextDate = new Date(todayYear + 1, month - 1, day);
+            return Math.round((nextDate - todayStart) / (1000 * 60 * 60 * 24));
+        }
+
+        function getTodayEvents() {
+            return eventsList.filter(e => e.month === todayMonth && e.day === todayDay);
+        }
+
+        function getNextMonthNumber() {
+            return todayMonth === 12 ? 1 : todayMonth + 1;
+        }
+
+        function handleAddEvent(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('name-input');
+            const monthInput = document.getElementById('month-input');
+            const dayInput = document.getElementById('day-input');
+            const noteInput = document.getElementById('note-input');
+
+            const name = nameInput.value.trim();
+            const month = parseInt(monthInput.value, 10);
+            const day = parseInt(dayInput.value, 10);
+            const note = noteInput.value.trim();
+            if (!name || !month || !day) return;
+
+            if (editingId) {
+                const idx = eventsList.findIndex(e => e.id === editingId);
+                if (idx !== -1) {
+                    eventsList[idx] = { ...eventsList[idx], type: formType, name, month, day, note };
+                }
+                saveEvents();
+                cancelEdit();
+                showToast('Updated');
+                renderAll();
+                return;
+            }
+
+            const newItem = {
+                id: 'e-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                type: formType,
+                name,
+                month,
+                day,
+                note
+            };
+
+            eventsList.push(newItem);
+            saveEvents();
+
+            nameInput.value = '';
+            noteInput.value = '';
+            showToast('Saved');
+            renderAll();
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            ['thisMonth', 'nextMonth', 'all'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const badge = document.getElementById(`badge-${t}`);
+                if (t === tab) {
+                    btn.className = 'flex-1 py-2.5 px-2 rounded-xl font-bold text-sm transition flex items-center justify-center gap-1.5 bg-skysoft-400 text-white shadow-sm';
+                    badge.className = 'text-[11px] bg-white/30 px-1.5 py-0.5 rounded-full';
+                } else {
+                    btn.className = 'flex-1 py-2.5 px-2 rounded-xl font-bold text-sm transition flex items-center justify-center gap-1.5 text-slate-500 hover:bg-skysoft-50';
+                    badge.className = 'text-[11px] bg-skysoft-100 text-skysoft-500 px-1.5 py-0.5 rounded-full';
+                }
+            });
+            const searchWrap = document.getElementById('search-box-wrapper');
+            if (tab === 'all') {
+                searchWrap.classList.remove('hidden');
+            } else {
+                searchWrap.classList.add('hidden');
+            }
+            renderList();
+        }
+
+        function switchTypeFilter(type) {
+            currentTypeFilter = type;
+            const allBtn = document.getElementById('filter-all');
+            const bdayBtn = document.getElementById('filter-birthday');
+            const anniBtn = document.getElementById('filter-anniversary');
+
+            allBtn.className = type === 'all'
+                ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition shrink-0 bg-slateink text-white shadow-sm'
+                : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition shrink-0 bg-white text-slate-500 border border-slate-200 hover:bg-slate-50';
+            bdayBtn.className = type === 'birthday'
+                ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition shrink-0 bg-skysoft-400 text-white shadow-sm'
+                : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition shrink-0 bg-white text-skysoft-500 border border-skysoft-200 hover:bg-skysoft-50';
+            anniBtn.className = type === 'anniversary'
+                ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition shrink-0 bg-lavender-400 text-white shadow-sm'
+                : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition shrink-0 bg-white text-lavender-500 border border-lavender-200 hover:bg-lavender-50';
+
+            renderList();
+        }
+
+        function promptDelete(id) {
+            pendingDeleteId = id;
+            const name = eventsList.find(e => e.id === id)?.name || '';
+            const modal = document.getElementById('delete-modal');
+            document.getElementById('delete-modal-text').textContent = name;
+            document.getElementById('confirm-delete-btn').onclick = () => {
+                if (!pendingDeleteId) return;
+                eventsList = eventsList.filter(e => e.id !== pendingDeleteId);
+                saveEvents();
+                closeDeleteModal();
+                renderAll();
+                showToast('Deleted');
+            };
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderList() {
+            const listEl = document.getElementById('event-list');
+            if (!listEl) return;
+
+            let filtered = [...eventsList];
+
+            if (currentTab === 'thisMonth') {
+                filtered = filtered.filter(e => e.month === todayMonth);
+            } else if (currentTab === 'nextMonth') {
+                filtered = filtered.filter(e => e.month === getNextMonthNumber());
+            } else if (currentTab === 'all') {
+                const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+                if (query) {
+                    filtered = filtered.filter(e =>
+                        e.name.toLowerCase().includes(query) ||
+                        (e.note || '').toLowerCase().includes(query) ||
+                        formatDate(e.month, e.day).toLowerCase().includes(query)
+                    );
+                }
+            }
+
+            if (currentTypeFilter !== 'all') {
+                filtered = filtered.filter(e => e.type === currentTypeFilter);
+            }
+
+            filtered.sort((a, b) => getDaysUntil(a.month, a.day) - getDaysUntil(b.month, b.day));
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white/80 border-2 border-dashed border-skysoft-200 rounded-[1.8rem] py-10 px-6 text-center">
+                        <div class="text-3xl mb-2 opacity-80">📅</div>
+                        <p class="text-sm font-bold text-slate-400">No events found</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(item => {
+                const isAnni = item.type === 'anniversary';
+                const daysUntil = getDaysUntil(item.month, item.day);
+                const isToday = daysUntil === 0;
+
+                const cardBorder = isToday
+                    ? (isAnni ? 'border-lavender-400 today-glow-anniversary' : 'border-skysoft-400 today-glow-birthday')
+                    : (isAnni ? 'border-lavender-200' : 'border-skysoft-200');
+                const iconBg = isAnni ? 'bg-lavender-100' : 'bg-skysoft-100';
+                const icon = isAnni ? '💜' : '🎂';
+                const badgeClass = isToday
+                    ? (isAnni ? 'bg-lavender-400 text-white' : 'bg-skysoft-400 text-white')
+                    : (isAnni ? 'bg-lavender-50 text-lavender-500' : 'bg-skysoft-50 text-skysoft-500');
+                const daysLabel = isToday ? 'Today!' : (daysUntil === 1 ? 'Tomorrow' : `In ${daysUntil}d`);
+
+                const safeName = item.name.replace(/[&<>"]/g, c => ESCAPES[c]);
+                const safeNote = (item.note || '').replace(/[&<>"]/g, c => ESCAPES[c]);
+
+                return `
+                    <div class="bg-white/95 rounded-[1.6rem] p-4 border-2 ${cardBorder} shadow-card flex items-center gap-3.5 transition">
+                        <div class="w-12 h-12 rounded-2xl ${iconBg} flex items-center justify-center text-2xl shrink-0">
+                            ${icon}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 class="text-base font-bold text-slateink truncate">${safeName}</h3>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${badgeClass} shrink-0">${daysLabel}</span>
+                            </div>
+                            <p class="text-xs font-semibold text-slate-400 mt-0.5">${formatDate(item.month, item.day)}${safeNote ? ` · ${safeNote}` : ''}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="startEditEvent('${item.id}')" aria-label="Edit ${safeName}"
+                                    class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-skysoft-100 text-slate-400 hover:text-skysoft-500 flex items-center justify-center active:scale-90 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6.232-6.232a2.5 2.5 0 013.536 3.536L12.536 14.536H9V11z" />
+                                </svg>
+                            </button>
+                            <button type="button" onclick="promptDelete('${item.id}')" aria-label="Delete ${safeName}"
+                                    class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-lavender-100 text-slate-400 hover:text-lavender-500 flex items-center justify-center active:scale-90 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12M9 7V5h6v2m-7 4v6m4-6v6m5-10v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7h12z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAll() {
+            document.getElementById('badge-thisMonth').textContent = eventsList.filter(e => e.month === todayMonth).length;
+            document.getElementById('badge-nextMonth').textContent = eventsList.filter(e => e.month === getNextMonthNumber()).length;
+            document.getElementById('badge-all').textContent = eventsList.length;
+            renderList();
+            renderCalendar();
+        }
+
+        function changeCalendarMonth(delta) {
+            calMonth = ((calMonth - 1 + delta + 12) % 12) + 1;
+            calSelectedDay = null;
+            renderCalendar();
+        }
+
+        function selectCalendarDay(day) {
+            calSelectedDay = calSelectedDay === day ? null : day;
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const titleEl = document.getElementById('calendar-month-title');
+            const gridEl = document.getElementById('calendar-grid');
+            const eventsEl = document.getElementById('calendar-events');
+            if (!titleEl || !gridEl || !eventsEl) return;
+
+            titleEl.textContent = MONTH_FULL[calMonth - 1];
+
+            const firstWeekday = new Date(todayYear, calMonth - 1, 1).getDay();
+            const daysInMonth = new Date(todayYear, calMonth, 0).getDate();
+            const monthEvents = eventsList
+                .filter(e => e.month === calMonth)
+                .sort((a, b) => a.day - b.day);
+
+            let cells = '';
+            for (let i = 0; i < firstWeekday; i++) {
+                cells += `<div class="h-11"></div>`;
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dayEvents = monthEvents.filter(e => e.day === d);
+                const hasBday = dayEvents.some(e => e.type === 'birthday');
+                const hasAnni = dayEvents.some(e => e.type === 'anniversary');
+                const isToday = calMonth === todayMonth && d === todayDay;
+                const isSelected = calSelectedDay === d;
+
+                let cellStyle = 'bg-slate-50/70 text-slateink hover:bg-skysoft-50 border border-transparent';
+                if (isSelected) {
+                    cellStyle = 'bg-skysoft-400 text-white border border-skysoft-500 shadow-sm';
+                } else if (isToday) {
+                    cellStyle = 'bg-lavender-50 text-lavender-500 border-2 border-lavender-400 font-extrabold';
+                } else if (dayEvents.length > 0) {
+                    cellStyle = 'bg-skysoft-50/80 text-slateink border border-skysoft-200';
+                }
+
+                const dotBdayColor = isSelected ? 'bg-white' : 'bg-skysoft-400';
+                const dotAnniColor = isSelected ? 'bg-lavender-100' : 'bg-lavender-400';
+
+                cells += `
+                    <button type="button" onclick="selectCalendarDay(${d})"
+                            class="h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 text-sm font-bold transition active:scale-95 ${cellStyle}">
+                        <span class="leading-none">${d}</span>
+                        <div class="flex items-center gap-1 h-1.5">
+                            ${hasBday ? `<span class="w-1.5 h-1.5 rounded-full ${dotBdayColor}"></span>` : ''}
+                            ${hasAnni ? `<span class="w-1.5 h-1.5 rounded-full ${dotAnniColor}"></span>` : ''}
+                        </div>
+                    </button>
+                `;
+            }
+            gridEl.innerHTML = cells;
+
+            const displayEvents = calSelectedDay !== null
+                ? monthEvents.filter(e => e.day === calSelectedDay)
+                : monthEvents;
+
+            if (displayEvents.length === 0) {
+                eventsEl.innerHTML = calSelectedDay !== null
+                    ? `<p class="text-center text-xs font-semibold text-slate-400 py-1">${MONTH_SHORT[calMonth - 1]} ${calSelectedDay} — None</p>`
+                    : `<p class="text-center text-xs font-semibold text-slate-400 py-1">No events in ${MONTH_FULL[calMonth - 1]}</p>`;
+                return;
+            }
+
+            eventsEl.innerHTML = displayEvents.map(item => {
+                const isAnni = item.type === 'anniversary';
+                const rowBg = isAnni ? 'bg-lavender-50 border-lavender-200' : 'bg-skysoft-50 border-skysoft-200';
+                const dateColor = isAnni ? 'text-lavender-500' : 'text-skysoft-500';
+                const icon = isAnni ? '💜' : '🎂';
+                const safeName = item.name.replace(/[&<>"]/g, c => ESCAPES[c]);
+                const safeNote = (item.note || '').replace(/[&<>"]/g, c => ESCAPES[c]);
+
+                return `
+                    <div class="${rowBg} border rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5">
+                        <span class="text-lg shrink-0">${icon}</span>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-sm font-bold text-slateink truncate">${safeName}</span>
+                                <span class="text-xs font-bold ${dateColor} shrink-0">${formatDate(item.month, item.day)}</span>
+                            </div>
+                            ${safeNote ? `<p class="text-xs text-slate-500 truncate mt-0.5">${safeNote}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="startEditEvent('${item.id}')" aria-label="Edit ${safeName}"
+                                    class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white text-slate-400 hover:text-skysoft-500 flex items-center justify-center active:scale-90 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6.232-6.232a2.5 2.5 0 013.536 3.536L12.536 14.536H9V11z" />
+                                </svg>
+                            </button>
+                            <button type="button" onclick="promptDelete('${item.id}')" aria-label="Delete ${safeName}"
+                                    class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white text-slate-400 hover:text-lavender-500 flex items-center justify-center active:scale-90 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12M9 7V5h6v2m-7 4v6m4-6v6m5-10v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7h12z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openReminderModal(isTest = false, testType = 'birthday') {
+            const modal = document.getElementById('reminder-modal');
+            const card = document.getElementById('modal-card');
+            const switcher = document.getElementById('modal-test-switcher');
+            const emojiEl = document.getElementById('modal-emoji');
+            const titleEl = document.getElementById('modal-title');
+            const namesContainer = document.getElementById('modal-names-container');
+            const closeBtn = document.getElementById('modal-close-btn');
+
+            let todayList = getTodayEvents();
+            let mode = 'birthday';
+
+            if (isTest) {
+                switcher.classList.remove('hidden');
+                switcher.classList.add('flex');
+                mode = testType;
+                document.getElementById('test-tab-birthday').className = testType === 'birthday'
+                    ? 'text-xs font-bold px-3.5 py-1.5 rounded-full bg-skysoft-400 text-white shadow-sm'
+                    : 'text-xs font-bold px-3.5 py-1.5 rounded-full bg-skysoft-100 text-skysoft-500';
+                document.getElementById('test-tab-anniversary').className = testType === 'anniversary'
+                    ? 'text-xs font-bold px-3.5 py-1.5 rounded-full bg-lavender-400 text-white shadow-sm'
+                    : 'text-xs font-bold px-3.5 py-1.5 rounded-full bg-lavender-100 text-lavender-500';
+
+                todayList = [
+                    testType === 'anniversary'
+                        ? { name: 'Wedding Anniversary', type: 'anniversary', month: todayMonth, day: todayDay, note: 'Dinner date' }
+                        : { name: 'Alex', type: 'birthday', month: todayMonth, day: todayDay, note: 'Vanilla cake' }
+                ];
+            } else {
+                switcher.classList.add('hidden');
+                switcher.classList.remove('flex');
+                const hasB = todayList.some(e => e.type === 'birthday');
+                const hasA = todayList.some(e => e.type === 'anniversary');
+                mode = hasA && !hasB ? 'anniversary' : 'birthday';
+            }
+
+            if (mode === 'anniversary') {
+                card.className = 'modal-pop relative w-full max-w-sm bg-white rounded-[2.2rem] p-6 text-center shadow-2xl border-4 border-lavender-200 overflow-hidden';
+                emojiEl.textContent = '💜';
+                titleEl.textContent = 'Happy Anniversary!';
+                titleEl.className = 'font-display text-2xl font-bold text-lavender-500 mb-4';
+                closeBtn.className = 'btn-press-purple w-full h-14 bg-lavender-400 hover:bg-lavender-500 text-white text-lg font-bold rounded-2xl shadow-btn-purple';
+            } else {
+                card.className = 'modal-pop relative w-full max-w-sm bg-white rounded-[2.2rem] p-6 text-center shadow-2xl border-4 border-skysoft-200 overflow-hidden';
+                emojiEl.textContent = '🎂';
+                titleEl.textContent = 'Happy Birthday!';
+                titleEl.className = 'font-display text-2xl font-bold text-skysoft-500 mb-4';
+                closeBtn.className = 'btn-press-blue w-full h-14 bg-skysoft-400 hover:bg-skysoft-500 text-white text-lg font-bold rounded-2xl shadow-btn-blue';
+            }
+
+            namesContainer.innerHTML = todayList.map(p => {
+                const isAnni = p.type === 'anniversary';
+                const box = isAnni ? 'bg-lavender-50 border-lavender-200' : 'bg-skysoft-50 border-skysoft-200';
+                const safeName = p.name.replace(/[&<>"]/g, c => ESCAPES[c]);
+                const safeNote = (p.note || '').replace(/[&<>"]/g, c => ESCAPES[c]);
+                return `
+                    <div class="${box} border-2 rounded-2xl py-3 px-4">
+                        <div class="flex items-center justify-center gap-2 flex-wrap">
+                            <span class="text-lg font-bold text-slateink">${safeName}</span>
+                        </div>
+                        ${safeNote ? `<p class="text-xs text-slate-500 mt-1">${safeNote}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            launchConfetti();
+        }
+
+        function closeReminderModal() {
+            const modal = document.getElementById('reminder-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function launchConfetti() {
+            const colors = ['#60A5FA', '#3B82F6', '#BFDBFE', '#A78BFA', '#7C3AED', '#DDD6FE', '#FFFFFF'];
+            for (let i = 0; i < 34; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                piece.style.animationDelay = (Math.random() * 0.5) + 's';
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 4600);
+            }
+        }
+
+        function updateNotifUI() {
+            const btn = document.getElementById('notif-toggle-btn');
+            const txt = document.getElementById('notif-btn-text');
+            if (!('Notification' in window)) {
+                btn.classList.add('hidden');
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                txt.textContent = 'On';
+                btn.className = 'bg-skysoft-100 border-2 border-skysoft-300 text-skysoft-500 font-bold text-xs px-3 py-2 rounded-2xl flex items-center gap-1';
+            } else if (Notification.permission === 'denied') {
+                txt.textContent = 'Blocked';
+                btn.className = 'bg-slate-100 border-2 border-slate-200 text-slate-400 font-bold text-xs px-3 py-2 rounded-2xl flex items-center gap-1';
+            }
+        }
+
+        function requestNotificationPermission() {
+            if (!('Notification' in window)) return;
+            if (Notification.permission === 'granted') {
+                showToast('Notifications are on');
+                return;
+            }
+            Notification.requestPermission().then(p => {
+                updateNotifUI();
+                if (p === 'granted') showToast('Notifications enabled');
+            });
+        }
+
+        function sendBrowserNotificationIfAllowed(todayList) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                const names = todayList.map(e => e.name).join(', ');
+                try {
+                    new Notification('Days to Remember', { body: `Today: ${names}` });
+                } catch (e) {}
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2200);
+        }
+    </script>
+</body>
+</html>
