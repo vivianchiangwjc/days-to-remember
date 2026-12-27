@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Days to Remember｜重要的日子，不再忘記</title>
+<meta name="description" content="記下家人朋友的生日和紀念日，一打開就知道還有幾天。免費，不用註冊。">
+<meta property="og:title" content="Days to Remember">
+<meta property="og:description" content="記下生日和紀念日，一打開就知道還有幾天。免費，不用註冊。">
+<meta property="og:image" content="https://vivianchiangwjc.github.io/days-to-remember/icon-512.png?v=2">
+<meta name="theme-color" content="#DCE9FD">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Days to Remember">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" type="image/png" href="icon-192.png?v=2">
+<style>
+:root{--milk:#ECE9FC;--bg:#FBFAFF;--ink:#2B2A44;--soft:#5B5A78;--pink:#6446C8;--berry:#5B3FBC;--on:#fff;--edge:#6446C8;--line:#DFDAF5}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+h1,h2,h3,p,ol,dl,dd{margin:0;padding:0}
+h1,h2,h3{line-height:1.3;text-wrap:balance}
+img{display:block;max-width:100%;height:auto}
+button,a{font:inherit;color:inherit;touch-action:manipulation}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--berry);outline-offset:3px;border-radius:6px}
+.in{max-width:1040px;margin:auto;padding:0 24px}
+
+.hero{background:linear-gradient(160deg,#D8E9FE 0%,#E4DCFD 100%);overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;padding-top:calc(env(safe-area-inset-top,0px) + 16px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:19px}
+.brand img{width:44px;height:44px;border-radius:10px;}
+#lang{min-height:44px;padding:0 4px;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
+.pitch{padding-top:44px;text-align:center}
+h1{font-size:clamp(38px,10.5vw,60px);letter-spacing:.01em}
+.lead{margin:16px auto 28px;max-width:22em;color:#4A4967}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 34px;border-radius:28px;background:var(--pink);color:var(--on);border:1px solid var(--edge);font-weight:700;font-size:18px;text-decoration:none;transition:transform .16s ease-out}
+.cta:active{transform:scale(.97)}
+.small{font-size:15px;color:var(--soft);margin-top:12px}
+.phone{border:7px solid #2B2A44;border-radius:38px;overflow:hidden;background:var(--bg);max-width:290px;margin:auto}
+.hero .phone{margin:44px auto 48px}
+.hero .phone img{width:100%}
+
+.feats{padding-block:72px;display:grid;gap:64px}
+.feat{display:grid;gap:28px;text-align:center;justify-items:center}
+h2{font-size:28px}
+.feat p,.lead{text-wrap:balance}
+.feat p{margin-top:10px;max-width:24em;color:var(--soft)}
+.feat .phone{max-width:250px}
+
+.get{background:#fff;border-block:1px solid var(--line);padding-block:64px;scroll-margin-top:0}
+.get .in{max-width:640px}
+.get h2{text-align:center}
+.seg{display:flex;background:var(--milk);border-radius:12px;padding:4px;margin:26px 0 30px}
+.seg button{flex:1;min-height:46px;border-radius:9px;padding:0 4px;color:#4A4967}
+.seg button[aria-selected=true]{background:#fff;font-weight:700;color:var(--berry);box-shadow:0 1px 3px rgba(34,34,34,.16)}
+ol i{font-style:normal}
+ol{list-style:none;counter-reset:s}
+ol li{counter-increment:s;position:relative;padding:0 0 26px 56px;min-height:56px}
+ol li::before{content:counter(s);position:absolute;left:0;top:-3px;width:36px;height:36px;border-radius:50%;background:var(--pink);color:var(--on);font-weight:700;display:grid;place-items:center}
+ol li:last-child{padding-bottom:0}
+ol span{display:block;color:var(--soft);font-size:15px;line-height:1.6;margin-top:2px}
+.ic{display:inline-block;width:24px;height:24px;vertical-align:-5px;margin:0 3px;fill:none;stroke:var(--berry);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#inapp{background:#ECE9FC;border-radius:12px;padding:16px 18px;margin-top:24px}
+#direct{width:100%;margin-bottom:28px}
+.open{margin-top:26px;text-align:center}
+.open a{color:var(--berry);text-underline-offset:4px;display:inline-block;padding:10px}
+
+.qa{padding-block:64px 80px;max-width:688px}
+.qa h2{margin-bottom:14px}
+dt{font-weight:700;padding-top:22px;border-top:1px solid var(--line);margin-top:22px}
+dt:first-of-type{border:0;margin-top:0;padding-top:10px}
+dd{color:#4A4967;margin-top:4px}
+
+@media (min-width:820px){
+  .hero .in.two{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+  .pitch{text-align:left;padding-block:64px}
+  .lead{margin-inline:0;font-size:19px}
+  .hero .phone{margin-block:32px 56px;max-width:320px;width:100%}
+  .feats{grid-template-columns:1fr 1fr;padding-block:96px}
+  .feats h2{font-size:26px}
+  .feat{align-content:space-between}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="in top">
+    <div class="brand"><img src="icon-192.png?v=2" width="44" height="44" alt="">Days to Remember</div>
+    <button id="lang" lang="en">English</button>
+  </div>
+  <div class="in two">
+    <div class="pitch">
+      <h1 data-en="Never miss a day that matters">重要的日子，<br>不再忘記</h1>
+      <p class="lead" data-en="Keep birthdays and anniversaries in one place. Open it and see how many days are left.">家人朋友的生日和紀念日都放在一起，一打開就知道還有幾天。</p>
+      <a class="cta" href="#get" data-en="Get the app">安裝到手機或電腦</a>
+      <p class="small" data-en="Free. No sign-up, no ads.">免費，不用註冊，沒有廣告</p>
+    </div>
+    <div class="phone"><img src="welcome/list-zh.webp" data-pic="list" width="780" height="1280" alt="" data-alt="生日和紀念日清單，顯示還有幾天" data-alt-en="A list of birthdays and anniversaries with days left"></div>
+  </div>
+</header>
+
+<main>
+  <section class="in feats">
+    <div class="feat">
+      <div><h2 data-en="A little party on the day">到了當天，一起慶祝</h2><p data-en="Open the app on the day and it greets you with the name and your note.">當天打開，會跳出是誰的日子，還有你寫的備註。</p></div>
+      <div class="phone"><img loading="lazy" src="welcome/today-zh.webp" data-pic="today" width="780" height="1280" alt="" data-alt="生日當天跳出的祝賀畫面" data-alt-en="The greeting shown on a birthday"></div>
+    </div>
+    <div class="feat">
+      <div><h2 data-en="See the whole month">整個月一眼看完</h2><p data-en="Days with something to remember are marked on the calendar. Tap one to see who it is.">有生日或紀念日的日期會標在月曆上，點一下就知道是誰。</p></div>
+      <div class="phone"><img loading="lazy" src="welcome/calendar-zh.webp" data-pic="calendar" width="780" height="1280" alt="" data-alt="標出生日和紀念日的月曆" data-alt-en="A calendar with birthdays and anniversaries marked"></div>
+    </div>
+  </section>
+
+  <section class="get" id="get">
+    <div class="in">
+      <h2 data-en="Put it on your device">裝到你的裝置</h2>
+      <p id="inapp" role="note" hidden data-en="You're viewing this inside another app, where it can't be installed. Open its menu and choose to open this page in Safari or Chrome.">你正在其他 app 裡看這一頁，這裡沒辦法安裝。請從選單選擇用 Safari 或 Chrome 開啟。</p>
+      <div class="seg" role="tablist" aria-label="Device">
+        <button role="tab" id="t-ios" aria-controls="ios">iPhone</button>
+        <button role="tab" id="t-android" aria-controls="android">Android</button>
+        <button role="tab" id="t-pc" aria-controls="pc" data-en="Computer">電腦</button>
+      </div>
+      <button class="cta" id="direct" hidden data-en="Install now">直接安裝</button>
+      <div role="tabpanel" id="ios" aria-labelledby="t-ios"><ol>
+        <li><b data-en="Open this page in Safari">用 Safari 打開這一頁</b></li>
+        <li><b><i data-en="Tap Share">按「分享」</i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M8 7l4-4 4 4M8 10.500H5.500V20.500h13V10.500H16"/></svg></b><span data-en="Can't see it? Tap the ••• button first.">找不到的話，先按網址列旁的「•••」。</span></li>
+        <li><b><i data-en="Choose Add to Home Screen">選「加入主畫面」</i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/></svg></b><span data-en="You may need to scroll down the menu.">可能要把選單往下滑才看得到。</span></li>
+        <li><b data-en="Tap Add, then open it from your Home Screen">按右上角「加入」，再從主畫面打開</b></li>
+      </ol></div>
+      <div role="tabpanel" id="android" aria-labelledby="t-android"><ol>
+        <li><b data-en="Open this page in Chrome">用 Chrome 打開這一頁</b></li>
+        <li><b data-en="Tap the ⋮ menu at the top right">按右上角的「⋮」選單</b></li>
+        <li><b data-en="Choose Add to Home screen, then Install">選「加到主畫面」，再按「安裝」</b></li>
+      </ol></div>
+      <div role="tabpanel" id="pc" aria-labelledby="t-pc"><ol>
+        <li><b data-en="Open the app in Chrome or Edge">用 Chrome 或 Edge 打開 app</b><span><a href="./">vivianchiangwjc.github.io/days-to-remember</a></span></li>
+        <li><b data-en="Click the install icon at the right of the address bar">按網址列右邊的安裝圖示</b></li>
+        <li><b data-en="Right-click it in the taskbar and pin it">在工作列的圖示上按右鍵，選「釘選」</b><span data-en="Then it's always one click away.">之後一按就能打開。</span></li>
+      </ol></div>
+      <p class="open"><a href="./" data-en="Try it in the browser first">先在瀏覽器試用</a></p>
+    </div>
+  </section>
+
+  <section class="in qa">
+    <h2 data-en="Good to know">安裝前先知道</h2>
+    <dl>
+      <dt data-en="Will it notify me on the day?">當天會主動通知我嗎？</dt>
+      <dd data-en="Not while it's closed. The greeting appears when you open the app that day, so take a look at the start of each month.">app 關著的時候不會通知，要當天打開才會跳出提醒。建議每個月初打開看一下。</dd>
+      <dt data-en="Is the app in Chinese?">介面是中文的嗎？</dt>
+      <dd data-en="The buttons are in English. Names and notes can be in any language.">按鈕是英文，名字和備註可以打中文。</dd>
+      <dt data-en="Can I use lunar calendar dates?">可以記農曆生日嗎？</dt>
+      <dd data-en="Not yet. Dates follow the regular calendar and repeat every year.">目前只能記國曆日期，每年會自動重複。</dd>
+      <dt data-en="Who can see my dates?">別人看得到我記的內容嗎？</dt>
+      <dd data-en="No. They stay on your device and are never uploaded, not even to the person who made the app.">看不到。內容只存在你的裝置裡，不會上傳，連製作的人也看不到。</dd>
+      <dt data-en="Do my phone and computer sync?">手機和電腦會同步嗎？</dt>
+      <dd data-en="No, but you can move dates across. Tap Create backup at the bottom of the app, then Restore backup on the other device.">不會，但可以搬過去。在 app 最下面按 Create backup 存檔，再到另一台按 Restore backup。</dd>
+      <dt data-en="What if I delete the app?">刪掉 app 會怎樣？</dt>
+      <dd data-en="Your dates go with it, so create a backup first.">日期會一起消失，刪除前請先按 Create backup 存一份。</dd>
+      <dt data-en="Why are there already two dates in it?">為什麼一打開就有兩筆資料？</dt>
+      <dd data-en="Alex and Wedding Anniversary are examples. Delete them whenever you like.">Alex 和 Wedding Anniversary 是範例，可以直接刪掉。</dd>
+      <dt data-en="Does it work offline?">沒有網路可以用嗎？</dt>
+      <dd data-en="You need a connection to open it. Your dates stay on your device either way.">打開時需要網路，不過日期都存在你的裝置裡。</dd>
+    </dl>
+  </section>
+</main>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
+if (matchMedia('(display-mode:standalone)').matches || navigator.standalone) location.replace('./');
+
+/* language */
+const texts = all('[data-en]').map(n => [n, n.innerHTML, n.dataset.en]);
+function setLang(en) {
+  document.documentElement.lang = en ? 'en' : 'zh-Hant';
+  document.title = en ? 'Days to Remember | Never miss a day that matters' : 'Days to Remember｜重要的日子，不再忘記';
+  texts.forEach(([n, zh, e]) => { if (en) n.textContent = e; else n.innerHTML = zh; });
+  all('[data-alt]').forEach(i => { i.alt = en ? i.dataset.altEn : i.dataset.alt; });
+  all('[data-pic]').forEach(i => { i.src = `welcome/${i.dataset.pic}-${en ? 'en' : 'zh'}.webp`; });
+  $('#lang').textContent = en ? '中文' : 'English'; $('#lang').lang = en ? 'zh-Hant' : 'en';
+}
+let ask;
+let en = !/^zh/i.test(navigator.language); setLang(en);
+$('#lang').onclick = () => setLang(en = !en);
+
+/* device */
+const ua = navigator.userAgent, tabs = all('[role=tab]');
+function pick(id, focus) {
+  tabs.forEach(t => { const on = t.getAttribute('aria-controls') === id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+  all('[role=tabpanel]').forEach(p => { p.hidden = p.id !== id; });
+  $('#direct').hidden = !ask || id === 'ios'; // iPhone has no install button for pages
+}
+tabs.forEach((t, i) => {
+  t.onclick = () => pick(t.getAttribute('aria-controls'));
+  t.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) pick(tabs[(i + d + tabs.length) % tabs.length].getAttribute('aria-controls'), true); };
+});
+const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+pick(ios ? 'ios' : /Android/.test(ua) ? 'android' : 'pc');
+
+/* pages opened inside LINE, Facebook or Instagram cannot install; LINE can be asked to use the real browser */
+if (/\bLine\//i.test(ua) && !/openExternalBrowser/.test(location.search)) location.replace(location.pathname + '?openExternalBrowser=1' + location.hash);
+$('#inapp').hidden = !/\bLine\/|FBAN|FBAV|Instagram/i.test(ua);
+
+/* Chrome and Edge can install straight from a button */
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('#direct').hidden = !$('#ios').hidden; });
+$('#direct').onclick = async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; $('#direct').hidden = true; };
+</script>
+</body>
+</html>
